@@ -1,4 +1,4 @@
-import Svg, { Circle, Path, Polygon, Ellipse } from "react-native-svg";
+import Svg, { Circle, Path, Polygon, Rect, Ellipse } from "react-native-svg";
 
 const SportItemIcon = ({ nombre = "", deporte = "" }) => {
   const n = nombre.toLowerCase();
