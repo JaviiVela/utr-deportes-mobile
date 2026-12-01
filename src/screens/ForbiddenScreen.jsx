@@ -15,12 +15,12 @@ const ForbiddenScreen = ({ navigation }) => {
         <Text style={styles.title}>Acceso Restringido</Text>
         <Text style={styles.description}>
           Tu sesión actual tiene rol{" "}
-          <Text style={styles.bold}>{user?.rol || "USER"}</Text>. Esta sección
-          es exclusiva para administradores de Coordinación Deportiva.
+          <Text style={styles.bold}>{user?.rol || "USER"}</Text>. No cuentas con
+          permisos para acceder a esta sección.
         </Text>
 
         <Pressable style={styles.btn} onPress={() => navigation.goBack()}>
-          <Text style={styles.btnText}>Volver al Inventario</Text>
+          <Text style={styles.btnText}>Volver a mi panel</Text>
         </Pressable>
       </View>
     </SafeAreaView>

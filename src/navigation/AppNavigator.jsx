@@ -16,8 +16,7 @@ import { COLORS } from "../utils/theme";
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const MainTabs = () => {
-  const { isAdmin } = useAuth();
+const UserTabs = () => {
   const insets = useSafeAreaInsets();
   const bottomSpace = insets.bottom > 0 ? insets.bottom : 10;
 
@@ -82,34 +81,12 @@ const MainTabs = () => {
           ),
         }}
       />
-
-      {isAdmin && (
-        <Tab.Screen
-          name="Coordinación"
-          component={AdminPanelScreen}
-          options={{
-            tabBarIcon: ({ color, size }) => (
-              <Svg
-                width={size}
-                height={size}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke={color}
-                strokeWidth={2.2}
-              >
-                <Path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
-                <Path d="M9.5 12l1.8 1.8 3.2-3.6" />
-              </Svg>
-            ),
-          }}
-        />
-      )}
     </Tab.Navigator>
   );
 };
 
 const AppNavigator = () => {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, isAdmin, loading } = useAuth();
 
   if (loading) {
     return (
@@ -128,9 +105,14 @@ const AppNavigator = () => {
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
           </>
+        ) : isAdmin ? (
+          <>
+            <Stack.Screen name="AdminPanel" component={AdminPanelScreen} />
+            <Stack.Screen name="Forbidden" component={ForbiddenScreen} />
+          </>
         ) : (
           <>
-            <Stack.Screen name="MainTabs" component={MainTabs} />
+            <Stack.Screen name="UserTabs" component={UserTabs} />
             <Stack.Screen name="Forbidden" component={ForbiddenScreen} />
           </>
         )}
