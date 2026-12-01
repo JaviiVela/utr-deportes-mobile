@@ -6,6 +6,7 @@ import {
   Pressable,
   FlatList,
   Modal,
+  Alert,
   ActivityIndicator,
   RefreshControl,
   StyleSheet,
@@ -234,6 +235,51 @@ const AdminPanelScreen = () => {
     } finally {
       setUpdatingUserId(null);
     }
+  };
+
+  const handleRemoveUser = (targetUser) => {
+    const isSelf = Number(targetUser.id) === Number(currentUser?.id);
+    if (isSelf) return;
+
+    Alert.alert(
+      "Confirmar baja",
+      `¿Seguro que deseas dar de baja o eliminar al usuario "${targetUser.nombre}" (${targetUser.email})?`,
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Dar de baja",
+          style: "destructive",
+          onPress: async () => {
+            setError("");
+            try {
+              setUpdatingUserId(targetUser.id);
+              const { data } = await api.delete(`/api/users/${targetUser.id}`);
+
+              if (data?.user && data.user.activo === false) {
+                setUsers((prev) =>
+                  prev.map((u) =>
+                    u.id === targetUser.id ? { ...u, activo: false } : u,
+                  ),
+                );
+              } else {
+                setUsers((prev) => prev.filter((u) => u.id !== targetUser.id));
+              }
+
+              showFeedback(
+                `Usuario "${targetUser.nombre}" dado de baja correctamente.`,
+              );
+            } catch (err) {
+              setError(
+                err.customMessage ||
+                  "No se pudo dar de baja al usuario. Verifica que no tenga préstamos activos.",
+              );
+            } finally {
+              setUpdatingUserId(null);
+            }
+          },
+        },
+      ],
+    );
   };
 
   // Filtros locales
@@ -488,6 +534,21 @@ const AdminPanelScreen = () => {
               </Text>
             </Pressable>
           </View>
+        </View>
+
+        <View style={styles.userDangerRow}>
+          <Pressable
+            style={[
+              styles.dangerBtn,
+              (isUpdating || isSelf) && styles.dangerBtnDisabled,
+            ]}
+            disabled={isUpdating || isSelf}
+            onPress={() => handleRemoveUser(u)}
+          >
+            <Text style={styles.dangerBtnText}>
+              {isUpdating ? "Procesando..." : "Dar de baja"}
+            </Text>
+          </Pressable>
         </View>
       </View>
     );
@@ -973,6 +1034,29 @@ const styles = StyleSheet.create({
   },
   roleOptionText: { fontSize: 11, fontWeight: "800", color: COLORS.textMuted },
   roleOptionTextWhite: { color: COLORS.white },
+  userDangerRow: {
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderLight,
+    alignItems: "flex-end",
+  },
+  dangerBtn: {
+    backgroundColor: COLORS.redSoft,
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+  dangerBtnDisabled: {
+    opacity: 0.45,
+  },
+  dangerBtnText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: COLORS.redAccent,
+  },
   successBox: {
     backgroundColor: COLORS.emeraldSoft,
     borderWidth: 1,
